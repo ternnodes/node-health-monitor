@@ -1,0 +1,31 @@
+groups:
+  - name: validator
+    rules:
+      - alert: ValidatorNotSigning
+        expr: increase(validator_last_signed_timestamp_seconds[5m]) == 0
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "Validator has not signed for 2 minutes"
+          description: "Chain {{ $labels.chain }} on {{ $labels.instance }} is silent."
+
+      - alert: HeightLagging
+        expr: max(validator_block_height) - validator_block_height > 20
+        for: 3m
+        labels: { severity: page }
+        annotations:
+          summary: "Node is more than 20 blocks behind the cluster head"
+
+      - alert: LowPeerCount
+        expr: validator_peers_connected < 3
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Fewer than 3 connected peers"
+
+      - alert: DiskPressure
+        expr: (node_filesystem_size_bytes - node_filesystem_avail_bytes) / node_filesystem_size_bytes > 0.85
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "Disk above 85% on {{ $labels.instance }}"
